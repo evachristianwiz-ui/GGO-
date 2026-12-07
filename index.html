@@ -165,6 +165,18 @@
                 <div class="kpi-value green" id="g2g-per-att">0.00</div>
                 <div class="kpi-sub">Average G2G per attended day</div>
             </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">CGM Ratio</div>
+                <div class="kpi-value" id="cgm-ratio">0.00</div>
+                <div class="kpi-sub" id="cgm-ratio-sub">Total CGM: 0</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">PPO ORT Ratio</div>
+                <div class="kpi-value warning" id="ppo-ratio">0.00</div>
+                <div class="kpi-sub" id="ppo-ratio-sub">Total PPO ORT: 0</div>
+            </div>
         </div>
     </div>
 
@@ -213,16 +225,27 @@
             let totalTransfers = 0;
             let totalG2G = 0;
             let totalAttendedDays = 0;
+            let totalCgm = 0;
+            let totalPpo = 0;
             let activeCount = filtered.length;
 
             filtered.forEach(a => {
                 totalTransfers += Number(a.transfers) || 0;
                 totalG2G += Number(a.g2gs) || 0;
                 totalAttendedDays += Number(a.attended) || 0;
+                totalCgm += Number(a.cgm) || 0;
+                totalPpo += Number(a.ppoOrt) || 0;
             });
 
             const transfersRatio = totalAttendedDays > 0 ? (totalTransfers / totalAttendedDays).toFixed(2) : "0.00";
             const g2gRatio = totalAttendedDays > 0 ? (totalG2G / totalAttendedDays).toFixed(2) : "0.00";
+
+            const cgmRatio = totalAttendedDays > 0 ? (totalCgm / totalAttendedDays).toFixed(2) : "0.00";
+            const ppoRatio = totalAttendedDays > 0 ? (totalPpo / totalAttendedDays).toFixed(2) : "0.00";
+            document.getElementById('cgm-ratio').innerText = cgmRatio;
+            document.getElementById('ppo-ratio').innerText = ppoRatio;
+            document.getElementById('cgm-ratio-sub').innerText = `Total CGM: ${totalCgm}`;
+            document.getElementById('ppo-ratio-sub').innerText = `Total PPO ORT: ${totalPpo}`;
 
             document.getElementById('cgm-total-transfers').innerText = totalTransfers;
             document.getElementById('cgm-total-g2g').innerText = totalG2G;
