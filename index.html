@@ -125,12 +125,13 @@
         </div>
 
         <div class="top-action-bar">
-            <div class="dashboard-header" id="dashTitleHeader">CGM Floor Performance Ratios (November 2026)</div>
+            <div class="dashboard-header" id="dashTitleHeader">CGM Floor Performance Ratios (December 2026)</div>
 
             <select id="dashMonthFilter" onchange="processDashboardData()" style="background:var(--card-bg); border:1px solid var(--card-border); color:var(--accent); padding:10px 16px; border-radius:8px; font-weight:bold; font-size:14px;">
                 <option value="2026-09">📅 September 2026 (Archived)</option>
                 <option value="2026-10">📅 October 2026 (Archived)</option>
-                <option value="2026-11" selected>📅 November 2026 (Current Cycle)</option>
+                <option value="2026-11">📅 November 2026 (Archived)</option>
+                <option value="2026-12" selected>📅 December 2026 (Current Cycle)</option>
             </select>
         </div>
 
@@ -216,7 +217,34 @@
             processDashboardData();
         });
 
+        const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+        // Adds any month that exists in the data to the dropdown, so new months show up automatically
+        function syncDashMonths() {
+            const sel = document.getElementById('dashMonthFilter');
+            const existing = new Set([...sel.options].map(o => o.value));
+            let added = false;
+            globalAgents.forEach(a => {
+                const m = a.month || "2026-10";
+                if (!existing.has(m)) {
+                    existing.add(m);
+                    const [y, mo] = m.split('-').map(Number);
+                    const opt = document.createElement('option');
+                    opt.value = m;
+                    opt.textContent = `📅 ${MONTH_NAMES[mo - 1]} ${y}`;
+                    sel.appendChild(opt);
+                    added = true;
+                }
+            });
+            if (added) {
+                const cur = sel.value;
+                [...sel.options].sort((a, b) => a.value.localeCompare(b.value)).forEach(o => sel.appendChild(o));
+                sel.value = cur;
+            }
+        }
+
         window.processDashboardData = function() {
+            syncDashMonths();
             const selectEl = document.getElementById('dashMonthFilter');
             const selectedMonth = selectEl.value;
             const monthText = selectEl.options[selectEl.selectedIndex].text;
