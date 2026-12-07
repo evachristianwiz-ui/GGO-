@@ -252,6 +252,12 @@
                     <option value="2026-10" selected>📅 October 2026 (28 Sep - 27 Oct)</option>
                 </select>
 
+                <select id="viewFilter" onchange="filterTable()" style="font-weight: bold; color: #a78bfa; border-color: #a78bfa;">
+                    <option value="total">🔀 View: Total (PPO + CGM)</option>
+                    <option value="ppo">📞 View: PPO</option>
+                    <option value="cgm">📡 View: CGM</option>
+                </select>
+
                 <select id="rankingFilter" onchange="filterTable()" style="font-weight: bold; color: #f59e0b; border-color: #f59e0b;">
                     <option value="default">📊 View: Default List</option>
                     <option value="rank_g2gs">🏆 Top Achievers: Total G2Gs</option>
@@ -295,24 +301,18 @@
                             <th>Agent Name</th>
                             <th>Hiring Date</th>
                             <th>Team</th>
-                            <th>Total G2G's</th>
-                            <th>MLA G2G</th>
                             <th>FT/PT</th>
-                            <th>Attended</th>
-                            <th>Transfers</th>
-                            <th>MLA Transfers</th>
-                            <th>Transfers Ratio</th>
-                            <th>G2G Ratio</th>
-                            <th>CGM</th>
-                            <th>PPO ORT</th>
-                            <th>CGM Ratio</th>
-                            <th>PPO ORT Ratio</th>
+                            <th>Attended Days</th>
+                            <th id="thTransfers">Total Transfers</th>
+                            <th id="thG2g">Total G2G's</th>
+                            <th id="thTransfersRatio">Total Transfers Ratio</th>
+                            <th id="thG2gRatio">Total G2G Ratio</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="crmTableBody">
-                        <tr><td colspan="17" style="text-align: center;">Loading live data...</td></tr>
+                        <tr><td colspan="11" style="text-align: center;">Loading live data...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -420,20 +420,19 @@
             </select>
 
             <div id="regularMetricsGroup">
-                <label>Total G2G's</label>
-                <input type="number" id="addG2gs" placeholder="0">
-                <label>MLA G2G's</label>
-                <input type="number" id="addMlaG2gs" placeholder="0">
-                <label>Attended Days</label>
-                <input type="number" id="addAttended" step="0.1" placeholder="0">
-                <label>Transfers</label>
-                <input type="number" id="addTransfers" placeholder="0">
-                <label>MLA Transfers</label>
-                <input type="number" id="addMlaTransfers" placeholder="0">
-                <label>CGM</label>
-                <input type="number" id="addCgm" placeholder="0">
-                <label>PPO ORT</label>
-                <input type="number" id="addPpoOrt" placeholder="0">
+                <label>Total Attended Days</label>
+                <input type="number" id="addAttended" step="0.1" placeholder="0" oninput="updateModalRatios()">
+                <div style="color:#f59e0b;font-weight:bold;margin-top:12px;">📞 PPO</div>
+                <label>PPO - Total Transfers</label>
+                <input type="number" id="addPpoTransfers" placeholder="0" oninput="updateModalRatios()">
+                <label>PPO - G2G</label>
+                <input type="number" id="addPpoG2gs" placeholder="0" oninput="updateModalRatios()">
+                <div style="color:var(--accent);font-weight:bold;margin-top:12px;">📡 CGM</div>
+                <label>CGM - Total Transfers</label>
+                <input type="number" id="addCgmTransfers" placeholder="0" oninput="updateModalRatios()">
+                <label>CGM - G2G</label>
+                <input type="number" id="addCgmG2gs" placeholder="0" oninput="updateModalRatios()">
+                <div id="modalRatios" style="font-size:12px;line-height:1.8;background:var(--bg-dark);border:1px solid var(--card-border);border-radius:8px;padding:10px;"></div>
             </div>
 
             <div id="logisticsMetricsGroup" style="display: none;">
@@ -517,15 +516,26 @@
                 document.getElementById('logisticsMetricsGroup').style.display = 'none';
                 document.getElementById('addTeam').value = 'Wazowski 1';
                 document.getElementById('addType').value = 'FT';
-                document.getElementById('addG2gs').value = '';
-                document.getElementById('addMlaG2gs').value = '';
+                document.getElementById('addPpoTransfers').value = '';
+                document.getElementById('addPpoG2gs').value = '';
+                document.getElementById('addCgmTransfers').value = '';
+                document.getElementById('addCgmG2gs').value = '';
+                
                 document.getElementById('addAttended').value = '';
-                document.getElementById('addTransfers').value = '';
-                document.getElementById('addMlaTransfers').value = '';
-                document.getElementById('addCgm').value = '';
-                document.getElementById('addPpoOrt').value = '';
+                
+                
             }
+            updateModalRatios();
             document.getElementById('agentModal').style.display = 'flex';
+        }
+
+        window.updateModalRatios = function() {
+            const box = document.getElementById('modalRatios');
+            if (!box) return;
+            const n = id => Number(document.getElementById(id).value) || 0;
+            const att = n('addAttended') > 0 ? n('addAttended') : 1;
+            const f = v => (v / att).toFixed(2);
+            box.innerHTML = `📞 PPO Transfers Ratio: <b>${f(n('addPpoTransfers'))}</b> &nbsp;|&nbsp; PPO G2G Ratio: <b>${f(n('addPpoG2gs'))}</b><br>📡 CGM Transfers Ratio: <b>${f(n('addCgmTransfers'))}</b> &nbsp;|&nbsp; CGM G2G Ratio: <b>${f(n('addCgmG2gs'))}</b>`;
         }
 
         window.closeModal = () => { document.getElementById('agentModal').style.display = 'none'; }
@@ -555,14 +565,16 @@
                 document.getElementById('logisticsMetricsGroup').style.display = 'none';
                 document.getElementById('addTeam').value = agent.team || 'Wazowski 1';
                 document.getElementById('addType').value = agent.type || 'FT';
-                document.getElementById('addG2gs').value = agent.g2gs ?? 0;
-                document.getElementById('addMlaG2gs').value = agent.mlaG2gs ?? 0;
+                document.getElementById('addPpoTransfers').value = agent.ppoTransfers ?? 0;
+                document.getElementById('addPpoG2gs').value = agent.ppoG2gs ?? 0;
+                document.getElementById('addCgmTransfers').value = agent.cgmTransfers ?? 0;
+                document.getElementById('addCgmG2gs').value = agent.cgmG2gs ?? 0;
+                
                 document.getElementById('addAttended').value = agent.attended ?? 0;
-                document.getElementById('addTransfers').value = agent.transfers ?? 0;
-                document.getElementById('addMlaTransfers').value = agent.mlaTransfers ?? 0;
-                document.getElementById('addCgm').value = agent.cgm ?? 0;
-                document.getElementById('addPpoOrt').value = agent.ppoOrt ?? 0;
+                
+                
             }
+            updateModalRatios();
             document.getElementById('agentModal').style.display = 'flex';
         }
 
@@ -600,13 +612,16 @@
             } else {
                 agentData.team = document.getElementById('addTeam').value;
                 agentData.type = document.getElementById('addType').value;
-                agentData.g2gs = Number(document.getElementById('addG2gs').value) || 0;
-                agentData.mlaG2gs = Number(document.getElementById('addMlaG2gs').value) || 0;
+                agentData.ppoTransfers = Number(document.getElementById('addPpoTransfers').value) || 0;
+                agentData.ppoG2gs = Number(document.getElementById('addPpoG2gs').value) || 0;
+                agentData.cgmTransfers = Number(document.getElementById('addCgmTransfers').value) || 0;
+                agentData.cgmG2gs = Number(document.getElementById('addCgmG2gs').value) || 0;
+                agentData.transfers = agentData.ppoTransfers + agentData.cgmTransfers;
+                agentData.g2gs = agentData.ppoG2gs + agentData.cgmG2gs;
+                
                 agentData.attended = Number(document.getElementById('addAttended').value) || 0;
-                agentData.transfers = Number(document.getElementById('addTransfers').value) || 0;
-                agentData.mlaTransfers = Number(document.getElementById('addMlaTransfers').value) || 0;
-                agentData.cgm = Number(document.getElementById('addCgm').value) || 0;
-                agentData.ppoOrt = Number(document.getElementById('addPpoOrt').value) || 0;
+                
+                
             }
 
             try {
@@ -700,8 +715,10 @@
                             attended: 0,
                             transfers: 0,
                             mlaTransfers: 0,
-                            cgm: 0,
-                            ppoOrt: 0
+                            ppoTransfers: 0,
+                            ppoG2gs: 0,
+                            cgmTransfers: 0,
+                            cgmG2gs: 0
                         };
                         delete newAgentRecord.id;
                         await addDoc(collection(db, "agents_data"), newAgentRecord);
@@ -764,7 +781,17 @@
             document.getElementById('kpiG2gBelow').innerText = g2gBelowCount;
 
             const ratioOf = item => item.g2gs / (item.attended > 0 ? item.attended : 1);
-            const transfersRatioOf = item => (item.transfers || 0) / (item.attended > 0 ? item.attended : 1);
+            const view = document.getElementById('viewFilter').value;
+            const attOf = item => item.attended > 0 ? item.attended : 1;
+            const tOf = item => view === 'ppo' ? (item.ppoTransfers || 0) : view === 'cgm' ? (item.cgmTransfers || 0) : (item.transfers || 0);
+            const gOf = item => view === 'ppo' ? (item.ppoG2gs || 0) : view === 'cgm' ? (item.cgmG2gs || 0) : (item.g2gs || 0);
+            const viewG2gRatio = item => gOf(item) / attOf(item);
+            const transfersRatioOf = item => tOf(item) / attOf(item);
+            const lbl = view === 'ppo' ? 'PPO' : view === 'cgm' ? 'CGM' : 'Total';
+            document.getElementById('thTransfers').innerText = lbl + ' Transfers';
+            document.getElementById('thG2g').innerText = lbl + " G2G's";
+            document.getElementById('thTransfersRatio').innerText = lbl + ' Transfers Ratio';
+            document.getElementById('thG2gRatio').innerText = lbl + ' G2G Ratio';
 
             let displayList = [...baseFiltered];
             if (currentKpiFilter === 'achieved') {
@@ -774,9 +801,9 @@
             }
 
             if (rankingMode === 'rank_g2gs') {
-                displayList = displayList.filter(i => isAgentActive(i.status)).sort((a, b) => (b.g2gs || 0) - (a.g2gs || 0));
+                displayList = displayList.filter(i => isAgentActive(i.status)).sort((a, b) => gOf(b) - gOf(a));
             } else if (rankingMode === 'rank_ratio') {
-                displayList = displayList.filter(i => isAgentActive(i.status)).sort((a, b) => ratioOf(b) - ratioOf(a));
+                displayList = displayList.filter(i => isAgentActive(i.status)).sort((a, b) => viewG2gRatio(b) - viewG2gRatio(a));
             }
 
             const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -798,29 +825,23 @@
 
             const tbody = document.getElementById('crmTableBody');
             if (displayList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="17" style="text-align: center;">No agents found for this selection.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" style="text-align: center;">No agents found for this selection.</td></tr>`;
             } else {
                 tbody.innerHTML = displayList.map((item, index) => {
-                    const ratio = ratioOf(item);
-                    const ratioColor = ratio >= 0.85 ? '#4ade80' : '#f87171';
+                    const gRatio = viewG2gRatio(item);
+                    const ratioColor = view === 'total' ? (ratioOf(item) >= 0.85 ? '#4ade80' : '#f87171') : 'var(--text-main)';
                     const rankBadge = rankingMode !== 'default' ? `<span class="rank-badge">#${index + 1}</span>` : '';
                     return `
                         <tr>
                             <td>${rankBadge}<strong>${esc(item.name)}</strong></td>
                             <td>${esc(item.hiring || '-')}</td>
                             <td>${esc(item.team || '-')}</td>
-                            <td>${item.g2gs ?? 0}</td>
-                            <td>${item.mlaG2gs ?? 0}</td>
                             <td>${esc(item.type || 'FT')}</td>
                             <td>${item.attended ?? 0}</td>
-                            <td>${item.transfers ?? 0}</td>
-                            <td>${item.mlaTransfers ?? 0}</td>
+                            <td>${tOf(item)}</td>
+                            <td>${gOf(item)}</td>
                             <td>${transfersRatioOf(item).toFixed(2)}</td>
-                            <td style="color: ${ratioColor}; font-weight: bold;">${ratio.toFixed(2)}</td>
-                            <td>${item.cgm ?? 0}</td>
-                            <td>${item.ppoOrt ?? 0}</td>
-                            <td>${((item.cgm || 0) / (item.attended > 0 ? item.attended : 1)).toFixed(2)}</td>
-                            <td>${((item.ppoOrt || 0) / (item.attended > 0 ? item.attended : 1)).toFixed(2)}</td>
+                            <td style="color: ${ratioColor}; font-weight: bold;">${gRatio.toFixed(2)}</td>
                             <td>${statusBadge(item.status)}</td>
                             <td>${actionButtons(item.id)}</td>
                         </tr>`;

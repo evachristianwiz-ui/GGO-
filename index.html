@@ -167,15 +167,27 @@
             </div>
 
             <div class="kpi-card">
-                <div class="kpi-title">CGM Ratio</div>
-                <div class="kpi-value" id="cgm-ratio">0.00</div>
-                <div class="kpi-sub" id="cgm-ratio-sub">Total CGM: 0</div>
+                <div class="kpi-title">📞 PPO Transfers Ratio</div>
+                <div class="kpi-value warning" id="ppo-transfers-ratio">0.00</div>
+                <div class="kpi-sub" id="ppo-transfers-sub">Total PPO Transfers: 0</div>
             </div>
 
             <div class="kpi-card">
-                <div class="kpi-title">PPO ORT Ratio</div>
-                <div class="kpi-value warning" id="ppo-ratio">0.00</div>
-                <div class="kpi-sub" id="ppo-ratio-sub">Total PPO ORT: 0</div>
+                <div class="kpi-title">📞 PPO G2G Ratio</div>
+                <div class="kpi-value warning" id="ppo-g2g-ratio">0.00</div>
+                <div class="kpi-sub" id="ppo-g2g-sub">Total PPO G2G: 0</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">📡 CGM Transfers Ratio</div>
+                <div class="kpi-value" id="cgm-transfers-ratio">0.00</div>
+                <div class="kpi-sub" id="cgm-transfers-sub">Total CGM Transfers: 0</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">📡 CGM G2G Ratio</div>
+                <div class="kpi-value" id="cgm-g2g-ratio">0.00</div>
+                <div class="kpi-sub" id="cgm-g2g-sub">Total CGM G2G: 0</div>
             </div>
         </div>
     </div>
@@ -225,27 +237,31 @@
             let totalTransfers = 0;
             let totalG2G = 0;
             let totalAttendedDays = 0;
-            let totalCgm = 0;
-            let totalPpo = 0;
+            let ppoT = 0, ppoG = 0, cgmT = 0, cgmG = 0;
             let activeCount = filtered.length;
 
             filtered.forEach(a => {
                 totalTransfers += Number(a.transfers) || 0;
                 totalG2G += Number(a.g2gs) || 0;
                 totalAttendedDays += Number(a.attended) || 0;
-                totalCgm += Number(a.cgm) || 0;
-                totalPpo += Number(a.ppoOrt) || 0;
+                ppoT += Number(a.ppoTransfers) || 0;
+                ppoG += Number(a.ppoG2gs) || 0;
+                cgmT += Number(a.cgmTransfers) || 0;
+                cgmG += Number(a.cgmG2gs) || 0;
             });
 
             const transfersRatio = totalAttendedDays > 0 ? (totalTransfers / totalAttendedDays).toFixed(2) : "0.00";
             const g2gRatio = totalAttendedDays > 0 ? (totalG2G / totalAttendedDays).toFixed(2) : "0.00";
 
-            const cgmRatio = totalAttendedDays > 0 ? (totalCgm / totalAttendedDays).toFixed(2) : "0.00";
-            const ppoRatio = totalAttendedDays > 0 ? (totalPpo / totalAttendedDays).toFixed(2) : "0.00";
-            document.getElementById('cgm-ratio').innerText = cgmRatio;
-            document.getElementById('ppo-ratio').innerText = ppoRatio;
-            document.getElementById('cgm-ratio-sub').innerText = `Total CGM: ${totalCgm}`;
-            document.getElementById('ppo-ratio-sub').innerText = `Total PPO ORT: ${totalPpo}`;
+            const rt = v => totalAttendedDays > 0 ? (v / totalAttendedDays).toFixed(2) : "0.00";
+            document.getElementById('ppo-transfers-ratio').innerText = rt(ppoT);
+            document.getElementById('ppo-g2g-ratio').innerText = rt(ppoG);
+            document.getElementById('cgm-transfers-ratio').innerText = rt(cgmT);
+            document.getElementById('cgm-g2g-ratio').innerText = rt(cgmG);
+            document.getElementById('ppo-transfers-sub').innerText = `Total PPO Transfers: ${ppoT}`;
+            document.getElementById('ppo-g2g-sub').innerText = `Total PPO G2G: ${ppoG}`;
+            document.getElementById('cgm-transfers-sub').innerText = `Total CGM Transfers: ${cgmT}`;
+            document.getElementById('cgm-g2g-sub').innerText = `Total CGM G2G: ${cgmG}`;
 
             document.getElementById('cgm-total-transfers').innerText = totalTransfers;
             document.getElementById('cgm-total-g2g').innerText = totalG2G;
