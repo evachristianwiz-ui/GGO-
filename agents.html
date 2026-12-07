@@ -735,6 +735,18 @@
             }
         }
 
+        // Payroll cycle runs 28th -> 27th: from the 28th onwards we are already in the next month's cycle
+        function currentCycleMonth() {
+            const now = new Date();
+            let y = now.getFullYear(), m = now.getMonth() + 1;
+            if (now.getDate() >= 28) { m++; if (m > 12) { m = 1; y++; } }
+            return `${y}-${String(m).padStart(2, '0')}`;
+        }
+        const cycleNow = currentCycleMonth();
+        syncMonthOptions(cycleNow);
+        document.getElementById('monthFilter').value = cycleNow;
+        document.getElementById('logMonthFilter').value = cycleNow;
+
         onSnapshot(collection(db, "agents_data"), (snapshot) => {
             allAgents = [];
             snapshot.forEach(docSnap => allAgents.push({ id: docSnap.id, ...docSnap.data() }));
