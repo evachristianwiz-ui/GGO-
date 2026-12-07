@@ -303,12 +303,16 @@
                             <th>MLA Transfers</th>
                             <th>Transfers Ratio</th>
                             <th>G2G Ratio</th>
+                            <th>CGM</th>
+                            <th>PPO ORT</th>
+                            <th>CGM Ratio</th>
+                            <th>PPO ORT Ratio</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="crmTableBody">
-                        <tr><td colspan="13" style="text-align: center;">Loading live data...</td></tr>
+                        <tr><td colspan="17" style="text-align: center;">Loading live data...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -426,6 +430,10 @@
                 <input type="number" id="addTransfers" placeholder="0">
                 <label>MLA Transfers</label>
                 <input type="number" id="addMlaTransfers" placeholder="0">
+                <label>CGM</label>
+                <input type="number" id="addCgm" placeholder="0">
+                <label>PPO ORT</label>
+                <input type="number" id="addPpoOrt" placeholder="0">
             </div>
 
             <div id="logisticsMetricsGroup" style="display: none;">
@@ -514,6 +522,8 @@
                 document.getElementById('addAttended').value = '';
                 document.getElementById('addTransfers').value = '';
                 document.getElementById('addMlaTransfers').value = '';
+                document.getElementById('addCgm').value = '';
+                document.getElementById('addPpoOrt').value = '';
             }
             document.getElementById('agentModal').style.display = 'flex';
         }
@@ -550,6 +560,8 @@
                 document.getElementById('addAttended').value = agent.attended ?? 0;
                 document.getElementById('addTransfers').value = agent.transfers ?? 0;
                 document.getElementById('addMlaTransfers').value = agent.mlaTransfers ?? 0;
+                document.getElementById('addCgm').value = agent.cgm ?? 0;
+                document.getElementById('addPpoOrt').value = agent.ppoOrt ?? 0;
             }
             document.getElementById('agentModal').style.display = 'flex';
         }
@@ -593,6 +605,8 @@
                 agentData.attended = Number(document.getElementById('addAttended').value) || 0;
                 agentData.transfers = Number(document.getElementById('addTransfers').value) || 0;
                 agentData.mlaTransfers = Number(document.getElementById('addMlaTransfers').value) || 0;
+                agentData.cgm = Number(document.getElementById('addCgm').value) || 0;
+                agentData.ppoOrt = Number(document.getElementById('addPpoOrt').value) || 0;
             }
 
             try {
@@ -685,7 +699,9 @@
                             mlaG2gs: 0,
                             attended: 0,
                             transfers: 0,
-                            mlaTransfers: 0
+                            mlaTransfers: 0,
+                            cgm: 0,
+                            ppoOrt: 0
                         };
                         delete newAgentRecord.id;
                         await addDoc(collection(db, "agents_data"), newAgentRecord);
@@ -782,7 +798,7 @@
 
             const tbody = document.getElementById('crmTableBody');
             if (displayList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="13" style="text-align: center;">No agents found for this selection.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="17" style="text-align: center;">No agents found for this selection.</td></tr>`;
             } else {
                 tbody.innerHTML = displayList.map((item, index) => {
                     const ratio = ratioOf(item);
@@ -801,6 +817,10 @@
                             <td>${item.mlaTransfers ?? 0}</td>
                             <td>${transfersRatioOf(item).toFixed(2)}</td>
                             <td style="color: ${ratioColor}; font-weight: bold;">${ratio.toFixed(2)}</td>
+                            <td>${item.cgm ?? 0}</td>
+                            <td>${item.ppoOrt ?? 0}</td>
+                            <td>${((item.cgm || 0) / (item.attended > 0 ? item.attended : 1)).toFixed(2)}</td>
+                            <td>${((item.ppoOrt || 0) / (item.attended > 0 ? item.attended : 1)).toFixed(2)}</td>
                             <td>${statusBadge(item.status)}</td>
                             <td>${actionButtons(item.id)}</td>
                         </tr>`;
